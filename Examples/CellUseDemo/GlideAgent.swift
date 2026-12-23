@@ -66,16 +66,16 @@ actor GlideAgent: PhoneAgent {
             {"action":"scroll_down"}, {"action":"scroll_up"}, {"action":"finish"}.
             Previously executed in order: \(history)
             """
-            // DeepSeek vision model via OpenAI-compatible Chat Completions.
+            // DeepSeek V4.1 Flash (deepseek-flash) via OpenAI-compatible Chat Completions.
             // Images must be in a user message; JSON mode needs "json" in the prompt.
             let content: [[String: Any]] = [
                 ["type":"text","text":"Goal: " + goal + "\nReturn the next action as one json object."],
                 ["type":"image_url","image_url":["url":"data:image/png;base64," + observation.screenshotPNG.base64EncodedString()]]
             ]
-            let body: [String: Any] = ["model":"deepseek-v4-flash-vision-exp",
+            let body: [String: Any] = ["model":"deepseek-flash",
                 "messages":[["role":"system","content":prompt],
                             ["role":"user","content":content]],
-                "response_format":["type":"json_object"],"max_tokens":512]
+                "response_format":["type":"json_object"],"max_tokens":2048]
             var request = URLRequest(url: URL(string:"https://api.deepseek.com/chat/completions")!)
             request.httpMethod = "POST"
             request.timeoutInterval = 30

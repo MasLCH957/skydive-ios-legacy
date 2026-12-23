@@ -21,7 +21,7 @@ struct GlidePanel: View {
                 SecureField("DeepSeek API key", text: $key)
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
                     .textFieldStyle(.roundedBorder).privacySensitive().focused($editing)
-                Text("Up to 12 actions. Each step sends your command and a full screenshot to DeepSeek (deepseek-v4-flash-vision-exp). API charges apply. Use only non-sensitive test screens. Taps can miss.")
+                Text("Up to 12 actions. Each step sends your command and a full screenshot to DeepSeek (DeepSeek V4.1 Flash). API charges apply. Use only non-sensitive test screens. Taps can miss.")
             } else {
                 HStack {
                     ForEach(["Scroll down", "Tap General", "Type Hello"], id: \.self) { sample in
