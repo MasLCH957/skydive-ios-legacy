@@ -12,16 +12,16 @@ struct GlidePanel: View {
         VStack(alignment: .leading, spacing: 14) {
             Picker("Control mode", selection: $vision) {
                 Text("Local").tag(false)
-                Text("OpenAI Vision").tag(true)
+                Text("DeepSeek Vision").tag(true)
             }.pickerStyle(.segmented)
             Text("What should I do?").font(.title2.bold())
             TextField("Type or dictate a command", text: $command, axis: .vertical)
                 .lineLimit(1...4).focused($editing).textFieldStyle(.roundedBorder)
             if vision {
-                SecureField("OpenAI API key", text: $key)
+                SecureField("DeepSeek API key", text: $key)
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
                     .textFieldStyle(.roundedBorder).privacySensitive().focused($editing)
-                Text("Up to 3 actions. Each step sends your command and a full screenshot to OpenAI. API charges apply. Use only non-sensitive test screens. Taps can miss.")
+                Text("Up to 12 actions. Each step sends your command and a full screenshot to DeepSeek (deepseek-v4-flash-vision-exp). API charges apply. Use only non-sensitive test screens. Taps can miss.")
             } else {
                 HStack {
                     ForEach(["Scroll down", "Tap General", "Type Hello"], id: \.self) { sample in
@@ -50,7 +50,7 @@ struct GlidePanel: View {
         }
         .font(.subheadline)
         .padding().background(.indigo.opacity(0.07), in: RoundedRectangle(cornerRadius: 22))
-        .confirmationDialog(vision ? "Send screenshots to OpenAI and allow up to 3 actions?" : "Allow one action in the next app?", isPresented: $confirm, titleVisibility: .visible) {
+        .confirmationDialog(vision ? "Send screenshots to DeepSeek and allow up to 12 actions?" : "Allow one action in the next app?", isPresented: $confirm, titleVisibility: .visible) {
             Button("Start and switch apps") {
                 model.armGlide(goal: command, key: vision ? key.trimmingCharacters(in: .whitespacesAndNewlines) : nil)
                 key = ""

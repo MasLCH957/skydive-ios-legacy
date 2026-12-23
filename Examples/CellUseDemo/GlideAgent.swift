@@ -52,8 +52,8 @@ actor GlideAgent: PhoneAgent {
 
     func nextAction(for observation: PhoneObservation) async throws -> PhoneDecision {
         do {
-            guard observation.acceptedInputCount < 3 else {
-                await update("Three actions reached. Check the result.")
+            guard observation.acceptedInputCount < 12 else {
+                await update("Twelve actions reached. Check the result.")
                 return PhoneDecision(observation: observation, action: .finish)
             }
             let prompt = """
@@ -66,15 +66,19 @@ actor GlideAgent: PhoneAgent {
             {"action":"scroll_down"}, {"action":"scroll_up"}, {"action":"finish"}.
             Previously executed in order: \(history)
             """
-            let content: [[String: String]] = [
-                ["type":"input_text","text":goal],
-                ["type":"input_image","image_url":"data:image/png;base64," + observation.screenshotPNG.base64EncodedString()]
+            // DeepSeek vision model via OpenAI-compatible Chat Completions.
+            // Images must be in a user message; JSON mode needs "json" in the prompt.
+            let content: [[String: Any]] = [
+                ["type":"text","text":"Goal: " + goal + "\nReturn the next action as one json object."],
+                ["type":"image_url","image_url":["url":"data:image/png;base64," + observation.screenshotPNG.base64EncodedString()]]
             ]
-            let body: [String: Any] = ["model":"gpt-4.1-mini","store":false,"instructions":prompt,
-                "input":[["role":"user","content":content]],"text":["format":["type":"json_object"]]]
-            var request = URLRequest(url: URL(string:"https://api.openai.com/v1/responses")!)
+            let body: [String: Any] = ["model":"deepseek-v4-flash-vision-exp",
+                "messages":[["role":"system","content":prompt],
+                            ["role":"user","content":content]],
+                "response_format":["type":"json_object"],"max_tokens":512]
+            var request = URLRequest(url: URL(string:"https://api.deepseek.com/chat/completions")!)
             request.httpMethod = "POST"
-            request.timeoutInterval = 9
+            request.timeoutInterval = 30
             request.setValue("Bearer " + key, forHTTPHeaderField:"Authorization")
             request.setValue("application/json", forHTTPHeaderField:"Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -84,11 +88,9 @@ actor GlideAgent: PhoneAgent {
                 throw Failure.http((response as? HTTPURLResponse)?.statusCode ?? 0)
             }
             guard let root = try JSONSerialization.jsonObject(with:data) as? [String:Any],
-                  root["status"] as? String == "completed",
-                  let output = root["output"] as? [[String:Any]],
-                  let message = output.first(where: { $0["type"] as? String == "message" }),
-                  let parts = message["content"] as? [[String:Any]],
-                  let json = parts.first?["text"] as? String else { throw Failure.invalid }
+                  let choices = root["choices"] as? [[String:Any]],
+                  let message = choices.first?["message"] as? [String:Any],
+                  let json = message["content"] as? String else { throw Failure.invalid }
             let action = try JSONDecoder().decode(Reply.self, from: Data(json.utf8)).validated()
             history.append(json)
             await update(action == .finish ? "Model stopped. Check the result." : "Requested " + action.kind)

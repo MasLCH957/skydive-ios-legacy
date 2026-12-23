@@ -166,7 +166,7 @@ final class ProbeModel {
         } else if let action = GlideCommand.local(goal) {
             agent = ScriptedPhoneAgent(actions: [action, .finish])
         } else { return }
-        armRuntime(session: session, agent: agent, provider: key == nil ? "Local" : "OpenAI", demo: "Glide")
+        armRuntime(session: session, agent: agent, provider: key == nil ? "Local" : "DeepSeek", demo: "Glide")
         message = "Switch to your target app now. Return to Skydive to cancel."
         glideStatus = ""
     }
